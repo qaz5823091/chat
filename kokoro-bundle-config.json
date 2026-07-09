@@ -1,5 +1,5 @@
 {
-  "_comment": "Ready-to-use config.json for the chat app. vocab extracted from onnx-community/Kokoro-82M-v1.0-ONNX tokenizer.json",
+  "_comment": "Ready-to-use config.json for the Ripples app. vocab extracted from onnx-community/Kokoro-82M-v1.0-ONNX tokenizer.json",
   "sample_rate": 24000,
   "style_dim": 256,
   "pad_id": 0,

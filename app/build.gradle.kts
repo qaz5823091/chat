@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "cc.cppdesigns.chat"
+    namespace = "cc.cppdesigns.ripples"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "cc.cppdesigns.chat"
+        applicationId = "cc.cppdesigns.ripples"
         minSdk = 26
         targetSdk = 36
         versionCode = 1

@@ -4,12 +4,28 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Audio-waveform glyph, kept inside the 66dp adaptive-icon safe zone. -->
-    <group android:translateX="0" android:translateY="0">
-        <path android:fillColor="#7C9CFF" android:pathData="M38,48h6v12h-6z" />
-        <path android:fillColor="#9DB4FF" android:pathData="M48,40h6v28h-6z" />
-        <path android:fillColor="#C4D2FF" android:pathData="M58,32h6v44h-6z" />
-        <path android:fillColor="#9DB4FF" android:pathData="M68,42h6v24h-6z" />
-        <path android:fillColor="#7C9CFF" android:pathData="M78,48h6v12h-6z" />
-    </group>
+    <!-- Ripple rings expanding from a drop; fading alpha outward. All strokes stay
+         inside the 66dp adaptive-icon safe zone (radius 33 around 54,54).
+         Also used as the themed-icon <monochrome> layer (alpha-only mask). -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,54m-5,0a5,5 0 1,1 10,0a5,5 0 1,1 -10,0" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4"
+        android:strokeAlpha="0.95"
+        android:fillColor="#00000000"
+        android:pathData="M54,54m-13.5,0a13.5,13.5 0 1,1 27,0a13.5,13.5 0 1,1 -27,0" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3.25"
+        android:strokeAlpha="0.62"
+        android:fillColor="#00000000"
+        android:pathData="M54,54m-22,0a22,22 0 1,1 44,0a22,22 0 1,1 -44,0" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.5"
+        android:strokeAlpha="0.35"
+        android:fillColor="#00000000"
+        android:pathData="M54,54m-30,0a30,30 0 1,1 60,0a30,30 0 1,1 -60,0" />
 </vector>

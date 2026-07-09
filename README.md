@@ -1,7 +1,7 @@
-# chat — 離線 AI 語音 (TTS) 模型評測 App
+# Ripples — 離線 AI 語音 (TTS) 模型評測 App
 
 100% 離線的 Android 原生 App,用來評測本地 TTS 模型。首期驅動為 **Kokoro-82M ONNX**。
-App id：`cc.cppdesigns.chat`。
+App id：`cc.cppdesigns.ripples`。
 
 ## 架構(Clean Architecture + 策略模式)
 
@@ -14,7 +14,7 @@ App id：`cc.cppdesigns.chat`。
 | `AudioPlayer` | `PcmAudioPlayer` |
 
 ```
-app/src/main/java/cc/cppdesigns/chat/
+app/src/main/java/cc/cppdesigns/ripples/
 ├── di/                 手動 DI 容器 (AppContainer)
 ├── domain/             純 Kotlin:介面 / model / usecase / repository 介面
 ├── data/               實作:phonemizer / engine(+TextSplitter) / audio / model / voice

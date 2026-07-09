@@ -5,10 +5,19 @@
     android:viewportWidth="24"
     android:viewportHeight="24"
     android:tint="#FFFFFF">
-    <!-- Audio waveform — monochrome, for the status-bar / media notification. -->
-    <path android:fillColor="#FFFFFF" android:pathData="M4,10h2v4h-2z" />
-    <path android:fillColor="#FFFFFF" android:pathData="M8,7h2v10h-2z" />
-    <path android:fillColor="#FFFFFF" android:pathData="M12,4h2v16h-2z" />
-    <path android:fillColor="#FFFFFF" android:pathData="M16,7h2v10h-2z" />
-    <path android:fillColor="#FFFFFF" android:pathData="M20,10h2v4h-2z" />
+    <!-- Ripple glyph — monochrome, for the status-bar / media notification. -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,12m-2.25,0a2.25,2.25 0 1,1 4.5,0a2.25,2.25 0 1,1 -4.5,0" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2"
+        android:fillColor="#00000000"
+        android:pathData="M12,12m-6,0a6,6 0 1,1 12,0a6,6 0 1,1 -12,0" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.75"
+        android:strokeAlpha="0.55"
+        android:fillColor="#00000000"
+        android:pathData="M12,12m-10,0a10,10 0 1,1 20,0a10,10 0 1,1 -20,0" />
 </vector>
