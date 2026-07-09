@@ -1,0 +1,6 @@
+<resources>
+    <!-- Base theme is a no-action-bar Material theme; actual colors come from
+         Compose (see presentation/theme). This keeps the splash before Compose
+         loads visually consistent. -->
+    <style name="Theme.Chat" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>
