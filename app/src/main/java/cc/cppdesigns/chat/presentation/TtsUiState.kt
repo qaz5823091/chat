@@ -32,6 +32,6 @@ data class TtsUiState(
             phase == PlaybackPhase.PLAYING
 
     companion object {
-        const val DEMO_TEXT = "你好，世界。這是一個中文語音測試,今天天氣很好。"
+        const val DEMO_TEXT = "你好，我在銀行工作，平常喜歡聽音樂。"
     }
 }
