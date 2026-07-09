@@ -1,8 +1,11 @@
 package cc.cppdesigns.chat.domain.model
 
 /**
- * A saved "conversation" — a piece of text plus the settings it was spoken
- * with. Shown in the navigation drawer, Gemini-style.
+ * A saved "conversation" — text plus the settings it was spoken with. Shown in
+ * the navigation drawer, Gemini-style.
+ *
+ * [title] is auto-derived from the text; [customTitle] is a user-given name that
+ * overrides it. [displayTitle] is what the UI should show.
  */
 data class TtsSession(
     val id: String,
@@ -11,4 +14,8 @@ data class TtsSession(
     val voiceId: String?,
     val speed: Float,
     val updatedAt: Long,
-)
+    val customTitle: String? = null,
+) {
+    val displayTitle: String
+        get() = customTitle?.takeIf { it.isNotBlank() } ?: title
+}

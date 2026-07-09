@@ -16,6 +16,7 @@ import cc.cppdesigns.chat.domain.repository.SessionRepository
 import cc.cppdesigns.chat.domain.repository.VoiceRepository
 import cc.cppdesigns.chat.domain.usecase.ImportModelUseCase
 import cc.cppdesigns.chat.domain.usecase.SynthesizeSegmentUseCase
+import cc.cppdesigns.chat.playback.PlaybackController
 
 /**
  * Manual dependency container (no DI framework — keeps the app lean and 100%
@@ -47,4 +48,13 @@ class AppContainer(context: Context) {
     val importModelUseCase: ImportModelUseCase = ImportModelUseCase(modelRepository)
     val synthesizeSegmentUseCase: SynthesizeSegmentUseCase =
         SynthesizeSegmentUseCase(phonemizer, engine)
+
+    // Process-wide playback engine (survives UI lifecycle for background audio).
+    val playbackController: PlaybackController = PlaybackController(
+        appContext = appContext,
+        engine = engine,
+        player = player,
+        synthesize = synthesizeSegmentUseCase,
+        locale = phonemizerLocale,
+    )
 }

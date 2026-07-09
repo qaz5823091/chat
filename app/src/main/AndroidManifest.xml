@@ -2,14 +2,16 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!--
-      PRIVACY BY DESIGN — this app runs 100% offline.
-      We intentionally declare NO permissions:
+      PRIVACY BY DESIGN — this app still runs 100% offline.
         * No android.permission.INTERNET      -> impossible to make network calls.
         * No storage permissions              -> model/text import uses the Storage
-                                                 Access Framework (ACTION_OPEN_DOCUMENT),
-                                                 which grants scoped, per-file access.
-      Do not add network/analytics permissions here.
+                                                 Access Framework, scoped per-file.
+      The permissions below are LOCAL-ONLY (background media playback + its
+      notification). None of them touch the network. Do NOT add INTERNET/analytics.
     -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:name=".ChatApplication"
@@ -32,6 +34,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Foreground service that keeps TTS playing in the background and
+             owns the media notification (play/pause, prev/next sentence). -->
+        <service
+            android:name=".playback.PlaybackService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
     </application>
 
 </manifest>

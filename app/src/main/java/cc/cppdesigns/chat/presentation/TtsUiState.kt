@@ -25,6 +25,7 @@ data class TtsUiState(
     val segmentProgress: Float = 0f, // 0..1 within the active segment
 
     val phase: PlaybackPhase = PlaybackPhase.IDLE,
+    val isPlaying: Boolean = false,
     val status: String? = null,
 ) {
     val canPlay: Boolean
@@ -32,9 +33,9 @@ data class TtsUiState(
             phase != PlaybackPhase.LOADING_MODEL
 
     val isBusy: Boolean
-        get() = phase == PlaybackPhase.LOADING_MODEL ||
-            phase == PlaybackPhase.SYNTHESIZING ||
-            phase == PlaybackPhase.PLAYING
+        get() = isPlaying ||
+            phase == PlaybackPhase.LOADING_MODEL ||
+            phase == PlaybackPhase.SYNTHESIZING
 
     companion object {
         const val DEMO_TEXT = "你好，我在銀行工作，平常喜歡聽音樂。"

@@ -26,6 +26,7 @@ class FileSessionRepository(context: Context) : SessionRepository {
                     voiceId = if (o.isNull("voiceId")) null else o.getString("voiceId"),
                     speed = o.getDouble("speed").toFloat(),
                     updatedAt = o.getLong("updatedAt"),
+                    customTitle = if (o.isNull("customTitle")) null else o.optString("customTitle", null),
                 )
             }.sortedByDescending { it.updatedAt }
         }.getOrElse {
@@ -53,7 +54,8 @@ class FileSessionRepository(context: Context) : SessionRepository {
                     .put("text", s.text)
                     .put("voiceId", s.voiceId ?: JSONObject.NULL)
                     .put("speed", s.speed.toDouble())
-                    .put("updatedAt", s.updatedAt),
+                    .put("updatedAt", s.updatedAt)
+                    .put("customTitle", s.customTitle ?: JSONObject.NULL),
             )
         }
         file.writeText(arr.toString())
