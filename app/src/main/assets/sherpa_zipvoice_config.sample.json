@@ -1,0 +1,11 @@
+{
+  "_comment": "ZipVoice（零樣本聲音克隆，中英）bundle 的 config.json 範例。模型：https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models 的 sherpa-onnx-zipvoice-distill-int8-zh-en-emilia.tar.bz2；解壓後把下方欄位改成實際檔名（缺檔時 app 會列出資料夾內容提示）。每個聲音 = voices/<id>.wav（5-10 秒、單聲道參考錄音，帶情感的台灣腔 → 輸出跟著像）+ voices/<id>.txt（該錄音的逐字稿）。",
+  "engine": "sherpa-zipvoice",
+  "tokens": "tokens.txt",
+  "encoder": "encoder.onnx",
+  "decoder": "decoder.onnx",
+  "vocoder": "vocoder.onnx",
+  "data_dir": "espeak-ng-data",
+  "lexicon": "",
+  "num_steps": 4
+}

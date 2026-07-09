@@ -2,7 +2,9 @@ package cc.cppdesigns.ripples.di
 
 import android.content.Context
 import cc.cppdesigns.ripples.data.audio.PcmAudioPlayer
+import cc.cppdesigns.ripples.data.engine.EngineDispatcher
 import cc.cppdesigns.ripples.data.engine.KokoroOnnxEngine
+import cc.cppdesigns.ripples.data.engine.SherpaOnnxEngine
 import cc.cppdesigns.ripples.data.engine.TextSplitter
 import cc.cppdesigns.ripples.data.model.FileModelRepository
 import cc.cppdesigns.ripples.data.phonemizer.ChinesePhonemizer
@@ -34,8 +36,14 @@ class AppContainer(context: Context) {
     val phonemizerLocale: String = "zh"
 
     // Real Chinese G2P (misaki-zh compatible, arrow tones). English is TODO (espeak-ng).
+    // Only the Kokoro engine consumes it; sherpa engines bring their own frontend.
     private val phonemizer: Phonemizer = ChinesePhonemizer(appContext)
-    val engine: AudioInferenceEngine = KokoroOnnxEngine()
+
+    // Engine family is chosen per model bundle (config.json "engine" field).
+    val engine: AudioInferenceEngine = EngineDispatcher(
+        kokoroFactory = { KokoroOnnxEngine() },
+        sherpaFactory = { SherpaOnnxEngine() },
+    )
     val player: PcmAudioPlayer = PcmAudioPlayer()
 
     val modelRepository: ModelRepository = FileModelRepository(appContext)

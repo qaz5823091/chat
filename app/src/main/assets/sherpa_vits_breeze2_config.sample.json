@@ -1,0 +1,10 @@
+{
+  "_comment": "台灣腔 VITS bundle 的 config.json 範例（MediaTek Breeze2-VITS-onnx）。把此檔改名為 config.json，和模型檔放同一資料夾後從 app 匯入。模型下載：https://huggingface.co/MediaTek-Research/Breeze2-VITS-onnx （breeze2-vits.onnx / lexicon.txt / tokens.txt 共約 124MB）",
+  "engine": "sherpa-vits",
+  "model": "breeze2-vits.onnx",
+  "lexicon": "lexicon.txt",
+  "tokens": "tokens.txt",
+  "voices": [
+    { "id": "0", "name": "台灣腔（Breeze2）" }
+  ]
+}

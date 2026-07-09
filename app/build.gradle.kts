@@ -51,6 +51,13 @@ android {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
+        jniLibs {
+            // The sherpa-onnx AAR's x86 build (alone among its ABIs) is not
+            // static-linked and ships its own libonnxruntime.so, which clashes
+            // with onnxruntime-android's at merge time. We only ship
+            // arm64-v8a + x86_64 (see abiFilters), so drop x86 libs entirely.
+            excludes += "lib/x86/**"
+        }
     }
 }
 
@@ -75,6 +82,11 @@ dependencies {
 
     // --- On-device inference (ONNX Runtime Mobile) ---
     implementation(libs.onnxruntime.android)
+    // sherpa-onnx TTS runtime (VITS / ZipVoice engines). Not on Maven Central —
+    // the AAR comes from its GitHub releases. The static-link-onnxruntime
+    // variant embeds ORT inside libsherpa-onnx-jni.so, so it cannot clash with
+    // the libonnxruntime.so shipped by the dependency above.
+    implementation(files("libs/sherpa-onnx-static-link-onnxruntime-1.13.4.aar"))
 
     // --- Test ---
     testImplementation(libs.junit)

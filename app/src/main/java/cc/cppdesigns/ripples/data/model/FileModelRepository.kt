@@ -14,8 +14,11 @@ import org.json.JSONObject
 import java.io.File
 
 /**
- * Imports Kokoro bundles picked via the Storage Access Framework
- * (ACTION_OPEN_DOCUMENT_TREE) and tracks them in a small JSON index.
+ * Imports TTS model bundles (Kokoro / sherpa-onnx) picked via the Storage
+ * Access Framework (ACTION_OPEN_DOCUMENT_TREE) and tracks them in a small
+ * JSON index. Every bundle must contain a config.json; its "engine" field
+ * decides the layout (see EngineDispatcher), so the whole folder is copied
+ * recursively rather than cherry-picking known file names.
  *
  * Both import modes materialize real local files, because ONNX Runtime and our
  * binary readers need file paths (SAF content URIs are not mmap-able):
@@ -38,48 +41,59 @@ class FileModelRepository(
         val root = DocumentFile.fromTreeUri(context, Uri.parse(treeUri))
             ?: error("Cannot open the selected folder")
 
-        val modelDoc = root.findFile("model.onnx")
-            ?: error("model.onnx not found in the selected folder")
-        val configDoc = root.findFile("config.json")
+        root.findFile("config.json")
             ?: error("config.json not found in the selected folder")
-        val voicesDoc = root.findFile("voices")?.takeIf { it.isDirectory }
 
-        val id = uniqueId(root.name ?: "kokoro")
+        val id = uniqueId(root.name ?: "model")
         val baseDir = when (mode) {
             ImportMode.COPY_INTO_APP -> File(context.filesDir, "models")
             ImportMode.REFERENCE_IN_PLACE -> File(context.cacheDir, "models")
         }
-        val destDir = File(baseDir, id).apply { mkdirs() }
-        val voicesDest = File(destDir, "voices").apply { mkdirs() }
+        val destDir = File(baseDir, id)
 
-        var totalBytes = 0L
-        totalBytes += copy(modelDoc.uri, File(destDir, "model.onnx"))
-        totalBytes += copy(configDoc.uri, File(destDir, "config.json"))
-        voicesDoc?.listFiles()?.forEach { vf ->
-            val name = vf.name
-            if (vf.isFile && name != null) totalBytes += copy(vf.uri, File(voicesDest, name))
+        try {
+            destDir.mkdirs()
+            val entries = root.listFiles()
+            var totalBytes = 0L
+            entries.forEach { totalBytes += copyTree(it, destDir) }
+
+            val configFile = File(destDir, "config.json")
+            val cfg = JSONObject(configFile.readText())
+            // The "primary" model file (display/size sanity check; sherpa
+            // engines resolve their full file set from config.json themselves).
+            val primaryName = cfg.optString("model")
+                .ifEmpty { cfg.optString("encoder") }
+                .ifEmpty { "model.onnx" }
+            val primary = File(destDir, primaryName)
+            require(primary.exists()) {
+                "Bundle is missing its model file '$primaryName' " +
+                    "(engine='${cfg.optString("engine", "kokoro")}'); " +
+                    "check config.json against the folder contents"
+            }
+
+            if (mode == ImportMode.COPY_INTO_APP && deleteSourceAfterCopy) {
+                entries.forEach { doc ->
+                    runCatching { doc.delete() }
+                        .onFailure { Log.w(TAG, "Failed to delete source ${doc.name}", it) }
+                }
+            }
+
+            val model = ImportedModel(
+                id = id,
+                displayName = root.name ?: id,
+                mode = mode,
+                modelPath = primary.absolutePath,
+                configPath = configFile.absolutePath,
+                voicesDir = File(destDir, cfg.optString("voices_dir", "voices")).absolutePath,
+                sizeBytes = totalBytes,
+            )
+            writeIndex(readIndex().filter { it.id != id } + model)
+            Log.i(TAG, "Imported '$id' ($mode, ${totalBytes / 1_000_000}MB)")
+            model
+        } catch (t: Throwable) {
+            destDir.deleteRecursively()
+            throw t
         }
-
-        if (mode == ImportMode.COPY_INTO_APP && deleteSourceAfterCopy) {
-            runCatching {
-                voicesDoc?.delete()
-                configDoc.delete()
-                modelDoc.delete()
-            }.onFailure { Log.w(TAG, "Failed to delete some source files", it) }
-        }
-
-        val model = ImportedModel(
-            id = id,
-            displayName = root.name ?: id,
-            mode = mode,
-            modelPath = File(destDir, "model.onnx").absolutePath,
-            configPath = File(destDir, "config.json").absolutePath,
-            voicesDir = voicesDest.absolutePath,
-            sizeBytes = totalBytes,
-        )
-        writeIndex(readIndex().filter { it.id != id } + model)
-        Log.i(TAG, "Imported '$id' ($mode, ${totalBytes / 1_000_000}MB)")
-        model
     }
 
     override suspend fun remove(model: ImportedModel) = withContext(Dispatchers.IO) {
@@ -88,6 +102,19 @@ class FileModelRepository(
     }
 
     // --- SAF copy -------------------------------------------------------------
+
+    /** Recursively copies a picked SAF document (file or directory) into [destDir]. */
+    private fun copyTree(doc: DocumentFile, destDir: File): Long {
+        val name = doc.name ?: return 0L
+        return when {
+            doc.isFile -> copy(doc.uri, File(destDir, name))
+            doc.isDirectory -> {
+                val sub = File(destDir, name).apply { mkdirs() }
+                doc.listFiles().sumOf { copyTree(it, sub) }
+            }
+            else -> 0L
+        }
+    }
 
     private fun copy(source: Uri, dest: File): Long {
         context.contentResolver.openInputStream(source).use { input ->
@@ -100,7 +127,7 @@ class FileModelRepository(
         val base = rawName.lowercase()
             .replace(Regex("[^a-z0-9_]+"), "_")
             .trim('_')
-            .ifEmpty { "kokoro" }
+            .ifEmpty { "model" }
         val existing = readIndex().map { it.id }.toSet()
         if (base !in existing) return base
         var i = 1
