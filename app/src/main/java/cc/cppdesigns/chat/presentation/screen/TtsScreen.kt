@@ -21,9 +21,16 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -35,6 +42,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,8 +55,10 @@ import cc.cppdesigns.chat.domain.model.ImportedModel
 import cc.cppdesigns.chat.domain.model.PlaybackPhase
 import cc.cppdesigns.chat.presentation.MainViewModel
 import cc.cppdesigns.chat.presentation.components.KaraokeSubtitles
+import cc.cppdesigns.chat.presentation.components.SessionDrawer
 import cc.cppdesigns.chat.presentation.components.SpeedSlider
 import cc.cppdesigns.chat.presentation.components.VoiceSelector
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -64,9 +74,39 @@ fun TtsScreen(viewModel: MainViewModel) {
         if (uri != null) pendingTreeUri = uri.toString()
     }
 
-    Scaffold(
-        topBar = { TopAppBar(title = { Text("chat · Kokoro TTS (離線)") }) },
-    ) { padding ->
+    val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
+
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        drawerContent = {
+            SessionDrawer(
+                sessions = state.sessions,
+                currentSessionId = state.currentSessionId,
+                onNewSession = {
+                    viewModel.newSession()
+                    scope.launch { drawerState.close() }
+                },
+                onSelectSession = {
+                    viewModel.loadSession(it)
+                    scope.launch { drawerState.close() }
+                },
+                onDeleteSession = viewModel::deleteSession,
+            )
+        },
+    ) {
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = { Text("chat · Kokoro TTS (離線)") },
+                    navigationIcon = {
+                        IconButton(onClick = { scope.launch { drawerState.open() } }) {
+                            Icon(Icons.Filled.Menu, contentDescription = "開啟選單")
+                        }
+                    },
+                )
+            },
+        ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -140,6 +180,7 @@ fun TtsScreen(viewModel: MainViewModel) {
                     modifier = Modifier.weight(1f),
                 )
             }
+        }
         }
     }
 

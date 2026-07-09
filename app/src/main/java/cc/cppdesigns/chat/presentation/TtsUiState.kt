@@ -3,6 +3,7 @@ package cc.cppdesigns.chat.presentation
 import cc.cppdesigns.chat.domain.model.ImportedModel
 import cc.cppdesigns.chat.domain.model.PlaybackPhase
 import cc.cppdesigns.chat.domain.model.SubtitleSegment
+import cc.cppdesigns.chat.domain.model.TtsSession
 import cc.cppdesigns.chat.domain.model.Voice
 
 /** Single source of truth for the TTS screen. */
@@ -11,8 +12,12 @@ data class TtsUiState(
     val selectedModel: ImportedModel? = null,
     val voices: List<Voice> = emptyList(),
     val selectedVoice: Voice? = null,
-    val text: String = DEMO_TEXT,
+    val text: String = "",
     val speed: Float = 1.0f,
+
+    // Session history (drawer)
+    val sessions: List<TtsSession> = emptyList(),
+    val currentSessionId: String? = null,
 
     // Karaoke state
     val segments: List<SubtitleSegment> = emptyList(),

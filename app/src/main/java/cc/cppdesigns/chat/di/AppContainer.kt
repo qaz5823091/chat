@@ -6,10 +6,13 @@ import cc.cppdesigns.chat.data.engine.KokoroOnnxEngine
 import cc.cppdesigns.chat.data.engine.TextSplitter
 import cc.cppdesigns.chat.data.model.FileModelRepository
 import cc.cppdesigns.chat.data.phonemizer.ChinesePhonemizer
+import cc.cppdesigns.chat.data.session.DraftStore
+import cc.cppdesigns.chat.data.session.FileSessionRepository
 import cc.cppdesigns.chat.data.voice.FileVoiceRepository
 import cc.cppdesigns.chat.domain.engine.AudioInferenceEngine
 import cc.cppdesigns.chat.domain.engine.Phonemizer
 import cc.cppdesigns.chat.domain.repository.ModelRepository
+import cc.cppdesigns.chat.domain.repository.SessionRepository
 import cc.cppdesigns.chat.domain.repository.VoiceRepository
 import cc.cppdesigns.chat.domain.usecase.ImportModelUseCase
 import cc.cppdesigns.chat.domain.usecase.SynthesizeSegmentUseCase
@@ -36,6 +39,8 @@ class AppContainer(context: Context) {
 
     val modelRepository: ModelRepository = FileModelRepository(appContext)
     val voiceRepository: VoiceRepository = FileVoiceRepository()
+    val sessionRepository: SessionRepository = FileSessionRepository(appContext)
+    val draftStore: DraftStore = DraftStore(appContext)
 
     val textSplitter: TextSplitter = TextSplitter(maxChars = 50)
 
